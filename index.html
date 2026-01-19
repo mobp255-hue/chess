@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTIMATE FIGHTING ARENA 3D - OFFLINE EDITION</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="libs/three.min.js"></script>
+    <script src="libs/howler.min.js"></script>
+    <style>
+        @font-face {
+            font-family: 'GameFont';
+            src: url('assets/fonts/gamefont.woff2') format('woff2');
+        }
+        
+        /* Fallback for missing font */
+        body {
+
+            font-family: 'GameFont', Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-content">
+            <div class="game-logo">ULTIMATE FIGHTING ARENA 3D</div>
+            <div class="loading-bar-container">
+                <div class="loading-bar">
+                    <div id="loadingProgress"></div>
+                </div>
+                <div id="loadingPercent">0%</div>
+            </div>
+            <div id="loadingText">Initializing Game Engine...</div>
+            <div class="system-check" 
+
+id="systemCheck">
+                <div class="check-item">✓ WebGL Supported</div>
+                <div class="check-item">✓ Audio System Ready</div>
+                <div class="check-item">✓ Game Assets Loaded</div>
+            </div>
+            <div class="loading-tip" id="loadingTip"></div>
+            <div class="version-info">v3.0 | STANDALONE OFFLINE EDITION</div>
+        </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="mainMenu" class="screen" style="display: none;">
+        <div class="menu-background"></div>
+        <div class="menu-content">
+            <div class="game-title">ULTIMATE 
+
+FIGHTING ARENA</div>
+            <div class="game-subtitle">OFFLINE EDITION</div>
+            
+            <div class="menu-options">
+                <div class="menu-option" data-action="quickPlay">
+                    <div class="option-icon">⚔️</div>
+                    <div class="option-text">QUICK PLAY</div>
+                    <div class="option-desc">Jump straight into battle</div>
+                </div>
+                
+                <div class="menu-option" data-action="storyMode">
+                    <div class="option-icon">📖</div>
+                    <div class="option-text">STORY MODE</div>
+
+                    <div class="option-desc">Follow the epic campaign</div>
+                </div>
+                
+                <div class="menu-option" data-action="tournament">
+                    <div class="option-icon">🏆</div>
+                    <div class="option-text">TOURNAMENT</div>
+                    <div class="option-desc">Compete in championship</div>
+                </div>
+                
+                <div class="menu-option" data-action="versus">
+                    <div class="option-icon">👥</div>
+                    <div class="option-text">VERSUS MODE</div>
+                    <div class="option-desc">2 
+
+Players on same PC</div>
+                </div>
+                
+                <div class="menu-option" data-action="survival">
+                    <div class="option-icon">💀</div>
+                    <div class="option-text">SURVIVAL MODE</div>
+                    <div class="option-desc">Endless waves of enemies</div>
+                </div>
+                
+                <div class="menu-option" data-action="timeAttack">
+                    <div class="option-icon">⏱️</div>
+                    <div class="option-text">TIME ATTACK</div>
+                    <div class="option-desc">Defeat enemies quickly</div>
+
+                </div>
+                
+                <div class="menu-option" data-action="customize">
+                    <div class="option-icon">🎨</div>
+                    <div class="option-text">CHARACTER CUSTOM</div>
+                    <div class="option-desc">Create your fighter</div>
+                </div>
+                
+                <div class="menu-option" data-action="training">
+                    <div class="option-icon">🎯</div>
+                    <div class="option-text">TRAINING MODE</div>
+                    <div class="option-desc">Practice your moves</div>
+                </div>
+
+                
+                <div class="menu-option" data-action="options">
+                    <div class="option-icon">⚙️</div>
+                    <div class="option-text">OPTIONS</div>
+                    <div class="option-desc">Game settings</div>
+                </div>
+                
+                <div class="menu-option" data-action="quit">
+                    <div class="option-icon">🚪</div>
+                    <div class="option-text">QUIT GAME</div>
+                    <div class="option-desc">Exit to desktop</div>
+                </div>
+            </div>
+
+            
+            <div class="menu-footer">
+                <div class="player-stats">
+                    <div class="stat-item">GAMES PLAYED: <span id="gamesPlayed">0</span></div>
+                    <div class="stat-item">TOTAL WINS: <span id="totalWins">0</span></div>
+                    <div class="stat-item">TOP COMBO: <span id="topCombo">0</span></div>
+                </div>
+                <div class="unlock-status">UNLOCKED: <span id="unlockedCount">6/16</span> CHARACTERS</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Character Selection -->
+    <div id="characterSelect" class="screen" style="display: none;">
+        <div class="select-background"></div>
+        <div class="select-content">
+            <div class="select-header">
+                <div class="select-title">SELECT YOUR FIGHTER</div>
+                <div class="select-subtitle" id="selectMode">VERSUS MODE</div>
+                <div class="player-indicator">
+                    <div class="indicator active" id="indicatorP1">PLAYER 1</div>
+                    <div class="indicator" id="indicatorP2">PLAYER 2</div>
+                </div>
+            </div>
+            
+            <div class="character-grid" id="characterGrid">
+                <!-- Characters will be populated 
+
+by JavaScript -->
+            </div>
+            
+            <div class="character-preview">
+                <div class="preview-model" id="characterModel"></div>
+                <div class="preview-info">
+                    <div class="preview-name" id="previewName">WARRIOR</div>
+                    <div class="preview-stats">
+                        <div class="stat-bar">
+                            <div class="stat-label">POWER</div>
+                            <div class="stat-value"><div class="stat-fill" style="width: 80%;"></div></div>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-label">SPEED</div>
+                            <div class="stat-
+
+value"><div class="stat-fill" style="width: 60%;"></div></div>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-label">DEFENSE</div>
+                            <div class="stat-value"><div class="stat-fill" style="width: 70%;"></div></div>
+                        </div>
+                    </div>
+                    <div class="preview-moves">
+                        <div class="move-item"><span class="move-input">Z</span> Light Punch</div>
+                        <div class="move-item"><span class="move-input">X</span> Heavy Punch</div>
+                        <div class="move-item"><span class="move-input">C</span> Light Kick</div>
+
+                        <div class="move-item"><span class="move-input">V</span> Heavy Kick</div>
+                        <div class="move-item"><span class="move-input">A</span> Special Move 1</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="select-controls">
+                <button class="control-btn back" id="backToMenu">BACK</button>
+                <button class="control-btn confirm" id="confirmSelection" disabled>SELECT</button>
+                <button class="control-btn random" id="randomCharacter">RANDOM</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Arena Selection -->
+    <div id="arenaSelect" class="screen" style="display: none;">
+        <div class="select-background"></div>
+        <div class="select-content">
+            <div class="select-header">
+                <div class="select-title">SELECT ARENA</div>
+                <div class="select-subtitle">Choose your battlefield</div>
+            </div>
+            
+            <div class="arena-grid" id="arenaGrid">
+                <!-- Arenas will be populated by JavaScript -->
+            </div>
+            
+            <div class="arena-preview">
+
+                <div class="preview-image" id="arenaPreview"></div>
+                <div class="preview-info">
+                    <div class="preview-name" id="arenaName">ANCIENT DOJO</div>
+                    <div class="preview-desc" id="arenaDesc">Traditional martial arts training ground with wooden floors and paper walls.</div>
+                    <div class="preview-features">
+                        <div class="feature">⚡ Dynamic Lighting</div>
+                        <div class="feature">🎵 Interactive Music</div>
+                        <div class="feature">💥 Destructible Elements</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="select-controls">
+
+                <button class="control-btn back" id="backToCharacters">BACK</button>
+                <button class="control-btn confirm" id="confirmArena">START FIGHT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen" style="display: none;">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Game UI Overlay -->
+        <div class="game-ui">
+            <!-- Player 1 Info -->
+            <div class="player-ui left">
+                <div class="player-name" id="player1Name">PLAYER 1</div>
+                <div class="health-container">
+
+                    <div class="health-bar">
+                        <div class="health-fill" id="health1"></div>
+                        <div class="health-text" id="healthText1">100</div>
+                    </div>
+                    <div class="special-bar">
+                        <div class="special-fill" id="special1"></div>
+                        <div class="special-label">SPECIAL</div>
+                    </div>
+                </div>
+                <div class="character-icon" id="charIcon1">⚔️</div>
+                <div class="combo-counter" id="combo1">0</div>
+            </div>
+            
+            <!-- Player 2 Info -->
+            <div class="player-ui right">
+
+                <div class="player-name" id="player2Name">PLAYER 2</div>
+                <div class="health-container">
+                    <div class="health-bar">
+                        <div class="health-fill" id="health2"></div>
+                        <div class="health-text" id="healthText2">100</div>
+                    </div>
+                    <div class="special-bar">
+                        <div class="special-fill" id="special2"></div>
+                        <div class="special-label">SPECIAL</div>
+                    </div>
+                </div>
+                <div class="character-icon" id="charIcon2">👊</div>
+                <div class="combo-counter" id="combo2">0</div>
+            </div>
+
+            
+            <!-- Round Info -->
+            <div class="round-ui">
+                <div class="round-time" id="roundTime">99</div>
+                <div class="round-number">ROUND <span id="currentRound">1</span> / 3</div>
+                <div class="vs-label">VS</div>
+            </div>
+            
+            <!-- Combo Display -->
+            <div class="combo-display" id="comboDisplay"></div>
+            
+            <!-- Game Messages -->
+            <div class="message-display" id="messageDisplay"></div>
+            
+            <!-- Controls Display -->
+            <div class="controls-display">
+
+                <div class="control-item"><span>ESC</span> PAUSE</div>
+                <div class="control-item"><span>F1</span> HELP</div>
+                <div class="control-item"><span>F11</span> FULLSCREEN</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pauseMenu" class="screen" style="display: none;">
+        <div class="pause-overlay"></div>
+        <div class="pause-content">
+            <div class="pause-title">GAME PAUSED</div>
+            <div class="pause-options">
+                <div class="pause-option" data-action="resume">RESUME GAME</div>
+
+                <div class="pause-option" data-action="restart">RESTART ROUND</div>
+                <div class="pause-option" data-action="rematch">REMATCH</div>
+                <div class="pause-option" data-action="options">OPTIONS</div>
+                <div class="pause-option" data-action="quit">QUIT TO MENU</div>
+            </div>
+            <div class="pause-stats">
+                <div>Round Time: <span id="pauseTime">99</span></div>
+                <div>Player 1 Health: <span id="pauseHealth1">100</span></div>
+                <div>Player 2 Health: <span id="pauseHealth2">100</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Options Screen -->
+
+    <div id="optionsScreen" class="screen" style="display: none;">
+        <div class="options-background"></div>
+        <div class="options-content">
+            <div class="options-title">GAME OPTIONS</div>
+            
+            <div class="options-tabs">
+                <div class="tab active" data-tab="graphics">GRAPHICS</div>
+                <div class="tab" data-tab="audio">AUDIO</div>
+                <div class="tab" data-tab="controls">CONTROLS</div>
+                <div class="tab" data-tab="gameplay">GAMEPLAY</div>
+            </div>
+            
+            <div class="options-panel" id="graphicsPanel">
+
+                <div class="option-item">
+                    <label>RESOLUTION</label>
+                    <select id="resolution">
+                        <option value="auto">Auto (Match Window)</option>
+                        <option value="720p">1280x720</option>
+                        <option value="900p">1600x900</option>
+                        <option value="1080p">1920x1080</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>GRAPHICS QUALITY</label>
+                    <select id="graphicsQuality">
+                        <option value="low">Low (Faster)</option>
+                        <option value="medium" selected>Medium</option>
+
+                        <option value="high">High (Better)</option>
+                        <option value="ultra">Ultra (Best)</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>SHADOWS</label>
+                    <select id="shadows">
+                        <option value="off">Off</option>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>TEXTURE QUALITY</
+
+label>
+                    <select id="textureQuality">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>PARTICLE EFFECTS</label>
+                    <select id="particles">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+
+                </div>
+                <div class="option-item">
+                    <label>ANTI-ALIASING</label>
+                    <select id="antialiasing">
+                        <option value="off">Off</option>
+                        <option value="fxaa">FXAA (Fast)</option>
+                        <option value="smaa">SMAA (Balanced)</option>
+                        <option value="taa">TAA (Best)</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>VSYNC</label>
+                    <select id="vsync">
+                        <option value="on">On</option>
+                        <option value="off" selected>Off</option>
+
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>FPS LIMIT</label>
+                    <select id="fpsLimit">
+                        <option value="30">30 FPS</option>
+                        <option value="60" selected>60 FPS</option>
+                        <option value="120">120 FPS</option>
+                        <option value="unlimited">Unlimited</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="options-panel" id="audioPanel" style="display: none;">
+                <div class="option-item">
+                    <label>MASTER VOLUME</
+
+label>
+                    <input type="range" id="masterVolume" min="0" max="100" value="100">
+                    <span id="masterVolumeValue">100%</span>
+                </div>
+                <div class="option-item">
+                    <label>MUSIC VOLUME</label>
+                    <input type="range" id="musicVolume" min="0" max="100" value="80">
+                    <span id="musicVolumeValue">80%</span>
+                </div>
+                <div class="option-item">
+                    <label>SOUND EFFECTS</label>
+                    <input type="range" id="sfxVolume" min="0" max="100" value="100">
+                    <span 
+
+id="sfxVolumeValue">100%</span>
+                </div>
+                <div class="option-item">
+                    <label>VOICE VOLUME</label>
+                    <input type="range" id="voiceVolume" min="0" max="100" value="100">
+                    <span id="voiceVolumeValue">100%</span>
+                </div>
+                <div class="option-item">
+                    <label>ENABLE MUSIC</label>
+                    <input type="checkbox" id="enableMusic" checked>
+                </div>
+                <div class="option-item">
+                    <label>ENABLE SOUNDS</label>
+                    <input type="checkbox" id="enableSounds" checked>
+                </div>
+
+                <div class="option-item">
+                    <label>DYNAMIC MUSIC</label>
+                    <input type="checkbox" id="dynamicMusic" checked>
+                </div>
+            </div>
+            
+            <div class="options-panel" id="controlsPanel" style="display: none;">
+                <div class="controls-config">
+                    <div class="player-controls">
+                        <h3>PLAYER 1 CONTROLS</h3>
+                        <div class="control-config">
+                            <span>Move Left</span>
+                            <input type="text" class="key-input" value="ArrowLeft" readonly>
+                        </div>
+                        <div class="control-config">
+
+                            <span>Move Right</span>
+                            <input type="text" class="key-input" value="ArrowRight" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Move Up</span>
+                            <input type="text" class="key-input" value="ArrowUp" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Move Down</span>
+                            <input type="text" class="key-input" value="ArrowDown" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Light Punch</span>
+                            <input type="text" class="key-input" value="Z" readonly>
+
+                        </div>
+                        <div class="control-config">
+                            <span>Heavy Punch</span>
+                            <input type="text" class="key-input" value="X" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Light Kick</span>
+                            <input type="text" class="key-input" value="C" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Heavy Kick</span>
+                            <input type="text" class="key-input" value="V" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Special Move</span>
+                            <input type="text" 
+
+class="key-input" value="A" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Block</span>
+                            <input type="text" class="key-input" value="Shift" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Jump</span>
+                            <input type="text" class="key-input" value="Space" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="player-controls">
+                        <h3>PLAYER 2 CONTROLS</h3>
+                        <div class="control-config">
+                            <span>Move Left</span>
+                            <input type="text" class="key-input" value="A" readonly>
+
+                        </div>
+                        <div class="control-config">
+                            <span>Move Right</span>
+                            <input type="text" class="key-input" value="D" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Move Up</span>
+                            <input type="text" class="key-input" value="W" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Move Down</span>
+                            <input type="text" class="key-input" value="S" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Light Punch</span>
+                            <input type="text" class="key-input" value="U" readonly>
+                        </div>
+
+                        <div class="control-config">
+                            <span>Heavy Punch</span>
+                            <input type="text" class="key-input" value="I" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Light Kick</span>
+                            <input type="text" class="key-input" value="O" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Heavy Kick</span>
+                            <input type="text" class="key-input" value="P" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Special Move</span>
+                            <input type="text" class="key-input" value="J" readonly>
+
+                        </div>
+                        <div class="control-config">
+                            <span>Block</span>
+                            <input type="text" class="key-input" value="Ctrl" readonly>
+                        </div>
+                        <div class="control-config">
+                            <span>Jump</span>
+                            <input type="text" class="key-input" value="Enter" readonly>
+                        </div>
+                    </div>
+                </div>
+                <button class="reset-controls">RESET TO DEFAULTS</button>
+            </div>
+            
+            <div class="options-panel" id="gameplayPanel" style="display: none;">
+                <div class="option-item">
+                    <label>ROUND TIME</label>
+
+                    <select id="roundTimeSetting">
+                        <option value="60">60 Seconds</option>
+                        <option value="90">90 Seconds</option>
+                        <option value="99" selected>99 Seconds</option>
+                        <option value="120">120 Seconds</option>
+                        <option value="infinite">Infinite</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>ROUNDS PER MATCH</label>
+                    <select id="roundsPerMatch">
+                        <option value="1">1 Round</option>
+                        <option value="2">2 Rounds</option>
+
+                        <option value="3" selected>3 Rounds</option>
+                        <option value="5">5 Rounds</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>DIFFICULTY</label>
+                    <select id="difficulty">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                        <option value="expert">Expert</option>
+                        <option value="master">Master</option>
+                    </select>
+                </div>
+
+                <div class="option-item">
+                    <label>COMBO SYSTEM</label>
+                    <select id="comboSystem">
+                        <option value="simple">Simple</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="advanced">Advanced</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>DAMAGE MULTIPLIER</label>
+                    <select id="damageMultiplier">
+                        <option value="0.5">Low (0.5x)</option>
+                        <option value="1.0" selected>Normal (1.0x)</option>
+                        <option value="1.5">High (1.5x)</option>
+
+                        <option value="2.0">Very High (2.0x)</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>SPECIAL METER GAIN</label>
+                    <select id="specialGain">
+                        <option value="slow">Slow</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="fast">Fast</option>
+                        <option value="veryfast">Very Fast</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>SCREEN SHAKE</label>
+                    <select id="screenShake">
+
+                        <option value="off">Off</option>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>BLOOD EFFECTS</label>
+                    <select id="bloodEffects">
+                        <option value="off">Off</option>
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+
+                    </select>
+                </div>
+                <div class="option-item">
+                    <label>SHOW COMBO COUNTER</label>
+                    <input type="checkbox" id="showCombo" checked>
+                </div>
+                <div class="option-item">
+                    <label>SHOW DAMAGE NUMBERS</label>
+                    <input type="checkbox" id="showDamage" checked>
+                </div>
+                <div class="option-item">
+                    <label>SHOW INPUT COMMANDS</label>
+                    <input type="checkbox" id="showInputs">
+                </div>
+            </div>
+
+            
+            <div class="options-controls">
+                <button class="control-btn back" id="backFromOptions">BACK</button>
+                <button class="control-btn apply" id="applyOptions">APPLY</button>
+                <button class="control-btn reset" id="resetOptions">RESET DEFAULTS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Screen -->
+    <div id="helpScreen" class="screen" style="display: none;">
+        <div class="help-background"></div>
+        <div class="help-content">
+            <div class="help-title">GAME HELP & CONTROLS</div>
+            
+
+            <div class="help-tabs">
+                <div class="tab active" data-tab="basics">BASICS</div>
+                <div class="tab" data-tab="controls">CONTROLS</div>
+                <div class="tab" data-tab="moves">SPECIAL MOVES</div>
+                <div class="tab" data-tab="tips">TIPS</div>
+                <div class="tab" data-tab="troubleshooting">TROUBLESHOOTING</div>
+            </div>
+            
+            <div class="help-panel" id="basicsPanel">
+                <h3>GAME BASICS</h3>
+                <p>Welcome to Ultimate Fighting Arena 3D! This is a standalone fighting game with no internet connection required.</p>
+
+                
+                <h4>Game Modes:</h4>
+                <ul>
+                    <li><strong>Quick Play:</strong> Jump straight into a single match against CPU</li>
+                    <li><strong>Story Mode:</strong> Complete the campaign across multiple chapters</li>
+                    <li><strong>Tournament:</strong> Compete in 8-player elimination bracket</li>
+                    <li><strong>Versus Mode:</strong> 2 players on same keyboard</li>
+                    <li><strong>Survival Mode:</strong> Fight endless waves of enemies</li>
+                    <li><strong>Time Attack:</strong> Defeat as many enemies as possible in time limit</li>
+                    <li><strong>Training Mode:</
+
+strong> Practice moves without pressure</li>
+                </ul>
+                
+                <h4>Gameplay:</h4>
+                <p>Each match consists of multiple rounds. Reduce your opponent's health to zero to win a round. Win the majority of rounds to win the match.</p>
+                
+                <h4>Special Meter:</h4>
+                <p>Land attacks to fill your special meter. When full, you can execute powerful special moves by pressing the Special button (A for Player 1, J for Player 2).</p>
+            </div>
+            
+            <div class="help-panel" id="controlsPanelHelp" style="display: none;">
+
+                <h3>CONTROLS REFERENCE</h3>
+                
+                <div class="controls-reference">
+                    <div class="player-controls-help">
+                        <h4>PLAYER 1 CONTROLS:</h4>
+                        <div>Move: ← → ↑ ↓ Arrow Keys</div>
+                        <div>Light Punch: Z</div>
+                        <div>Heavy Punch: X</div>
+                        <div>Light Kick: C</div>
+                        <div>Heavy Kick: V</div>
+                        <div>Special Move: A</div>
+                        <div>Block: Shift</div>
+                        <div>Jump: Space</div>
+                    </div>
+                    
+                    <div class="player-controls-help">
+
+                        <h4>PLAYER 2 CONTROLS:</h4>
+                        <div>Move: W A S D</div>
+                        <div>Light Punch: U</div>
+                        <div>Heavy Punch: I</div>
+                        <div>Light Kick: O</div>
+                        <div>Heavy Kick: P</div>
+                        <div>Special Move: J</div>
+                        <div>Block: Ctrl</div>
+                        <div>Jump: Enter</div>
+                    </div>
+                </div>
+                
+                <h4>GLOBAL CONTROLS:</h4>
+                <div>Pause Game: ESC</div>
+                <div>Fullscreen: F11</div>
+                <div>Screenshot: F12</div>
+                <div>Mute Sound: M</div>
+                <div>Skip Cutscene: Enter</div>
+            </div>
+            
+
+            <div class="help-panel" id="movesPanel" style="display: none;">
+                <h3>SPECIAL MOVES</h3>
+                <p>Each character has unique special moves. Here are some examples:</p>
+                
+                <div class="move-list">
+                    <div class="move-item">
+                        <strong>Fireball:</strong> ↓ → + Punch (Mage, Sorcerer)
+                    </div>
+                    <div class="move-item">
+                        <strong>Dragon Punch:</strong> → ↓ ↘ + Punch (Warrior, Martial Artist)
+                    </div>
+                    <div class="move-item">
+                        <strong>Hurricane Kick:</strong> ↓ ↙ ← + Kick (Ninja, Cyborg)
+                    </div>
+
+                    <div class="move-item">
+                        <strong>Teleport:</strong> ↓ ↑ + Special (Valkyrie, Alien)
+                    </div>
+                    <div class="move-item">
+                        <strong>Super Attack:</strong> When Special Meter is full, press Special button
+                    </div>
+                </div>
+                
+                <h4>Combos:</h4>
+                <p>Chain together attacks to create combos:</p>
+                <ul>
+                    <li>Light Punch → Light Punch → Heavy Kick</li>
+                    <li>Light Kick → Heavy Punch → Special</li>
+                    <li>Jump Heavy Kick → Light Punch → Light Kick → Heavy Punch</li>
+
+                </ul>
+            </div>
+            
+            <div class="help-panel" id="tipsPanel" style="display: none;">
+                <h3>PRO TIPS</h3>
+                
+                <h4>For Beginners:</h4>
+                <ul>
+                    <li>Start with the Warrior character - balanced stats are easier to learn</li>
+                    <li>Use Training Mode to practice moves without pressure</li>
+                    <li>Learn to block - holding Shift (P1) or Ctrl (P2) reduces damage</li>
+                    <li>Don't just attack constantly - wait for openings</li>
+                </ul>
+                
+                <h4>Advanced Techniques:</h4>
+
+                <ul>
+                    <li>Cancel normal attacks into special moves for combos</li>
+                    <li>Use jumping attacks to approach from different angles</li>
+                    <li>Learn each character's unique movement options</li>
+                    <li>Master spacing - stay at optimal range for your attacks</li>
+                </ul>
+                
+                <h4>Character Matchups:</h4>
+                <ul>
+                    <li>Fast characters beat slow, powerful characters at range</li>
+                    <li>Powerful characters dominate up close against fast characters</li>
+                    <li>Zoning characters (with projectiles) control space well</li>
+                    <li>Grapplers are deadly up 
+
+close but weak at range</li>
+                </ul>
+            </div>
+            
+            <div class="help-panel" id="troubleshootingPanel" style="display: none;">
+                <h3>TROUBLESHOOTING</h3>
+                
+                <h4>Game Won't Start:</h4>
+                <ul>
+                    <li>Ensure you're using a modern browser (Chrome 90+, Firefox 88+, Edge 90+)</li>
+                    <li>Enable JavaScript in your browser settings</li>
+                    <li>Check if WebGL is supported (game will show error if not)</li>
+                    <li>Try running the game in a different browser</li>
+                </ul>
+
+                
+                <h4>Poor Performance:</h4>
+                <ul>
+                    <li>Lower graphics quality in Options → Graphics</li>
+                    <li>Disable shadows and reduce particle effects</li>
+                    <li>Close other applications running on your computer</li>
+                    <li>Update your graphics drivers</li>
+                    <li>Try playing in fullscreen mode (F11)</li>
+                </ul>
+                
+                <h4>No Sound:</h4>
+                <ul>
+                    <li>Check if sound is muted in game options</li>
+                    <li>Ensure your system volume is not muted</li>
+
+                    <li>Try different audio output device</li>
+                    <li>Check browser permissions for audio</li>
+                </ul>
+                
+                <h4>Controls Not Working:</h4>
+                <ul>
+                    <li>Make sure you're using the correct control scheme</li>
+                    <li>Check if another program is interfering with keyboard input</li>
+                    <li>Try disconnecting other USB devices</li>
+                    <li>Restart the game if controls become unresponsive</li>
+                </ul>
+                
+                <h4>Game Crashes:</h4>
+                <ul>
+                    <li>Lower graphics settings</li>
+
+                    <li>Clear browser cache and reload</li>
+                    <li>Ensure you have enough RAM (minimum 4GB)</li>
+                    <li>Update your browser to latest version</li>
+                </ul>
+                
+                <h4>Save Data Issues:</h4>
+                <ul>
+                    <li>Game saves automatically to browser localStorage</li>
+                    <li>Clearing browser data will delete saves</li>
+                    <li>Use browser's incognito/private mode for temporary play</li>
+                    <li>Back up saves by exporting from Options menu</li>
+                </ul>
+            </div>
+            
+
+            <div class="help-controls">
+                <button class="control-btn back" id="backFromHelp">BACK</button>
+                <button class="control-btn print" onclick="window.print()">PRINT GUIDE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Mode Screen -->
+    <div id="storyScreen" class="screen" style="display: none;">
+        <div class="story-background"></div>
+        <div class="story-content">
+            <div class="story-header">
+                <div class="story-title">STORY MODE</div>
+                <div class="chapter-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" 
+
+id="storyProgressBar"></div>
+                    </div>
+                    <div class="chapter-info">CHAPTER <span id="currentChapter">1</span> / 10</div>
+                </div>
+            </div>
+            
+            <div class="story-main">
+                <div class="story-cutscene">
+                    <div class="cutscene-text" id="cutsceneText">
+                        In a world torn by conflict, warriors from across the dimensions gather for the ultimate tournament. Your journey begins now...
+                    </div>
+                    <div class="cutscene-character" id="cutsceneChar"></div>
+                </div>
+                
+
+                <div class="chapter-select">
+                    <div class="chapter-card active" data-chapter="1">
+                        <div class="chapter-title">CHAPTER 1: THE BEGINNING</div>
+                        <div class="chapter-opponent">TRAINING DUMMY</div>
+                        <div class="chapter-reward">REWARD: UNLOCK WARRIOR</div>
+                        <div class="chapter-status">READY</div>
+                    </div>
+                    <div class="chapter-card" data-chapter="2">
+                        <div class="chapter-title">CHAPTER 2: FIRST CHALLENGE</div>
+                        <div class="chapter-opponent">LOCAL CHAMPION</div>
+                        <div class="chapter-
+
+reward">REWARD: UNLOCK NINJA</div>
+                        <div class="chapter-status">LOCKED</div>
+                    </div>
+                    <div class="chapter-card" data-chapter="3">
+                        <div class="chapter-title">CHAPTER 3: TOURNAMENT BEGINS</div>
+                        <div class="chapter-opponent">TOP 8 FIGHTERS</div>
+                        <div class="chapter-reward">REWARD: UNLOCK MAGE</div>
+                        <div class="chapter-status">LOCKED</div>
+                    </div>
+                    <div class="chapter-card" data-chapter="4">
+                        <div class="chapter-title">CHAPTER 4: DARK RIVAL</div>
+                        <div class="chapter-
+
+opponent">SHADOW WARRIOR</div>
+                        <div class="chapter-reward">REWARD: UNLOCK DARK KNIGHT</div>
+                        <div class="chapter-status">LOCKED</div>
+                    </div>
+                    <div class="chapter-card" data-chapter="5">
+                        <div class="chapter-title">CHAPTER 5: FINAL BATTLE</div>
+                        <div class="chapter-opponent">GRAND CHAMPION</div>
+                        <div class="chapter-reward">REWARD: UNLOCK ALL CHARACTERS</div>
+                        <div class="chapter-status">LOCKED</div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="story-controls">
+                <button class="control-btn back" id="backFromStory">BACK</button>
+                <button class="control-btn start" id="startChapter">START CHAPTER</button>
+                <button class="control-btn continue" id="continueStory">CONTINUE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tournament Screen -->
+    <div id="tournamentScreen" class="screen" style="display: none;">
+        <div class="tournament-background"></div>
+        <div class="tournament-content">
+            <div class="tournament-header">
+
+                <div class="tournament-title">GRAND TOURNAMENT</div>
+                <div class="tournament-info">
+                    <div>PRIZE: 1,000,000 GOLD</div>
+                    <div>PARTICIPANTS: 8 FIGHTERS</div>
+                    <div>FORMAT: SINGLE ELIMINATION</div>
+                </div>
+            </div>
+            
+            <div class="tournament-bracket">
+                <div class="bracket-round">
+                    <div class="round-title">QUARTER FINALS</div>
+                    <div class="bracket-match" data-match="1">
+                        <div class="player-slot p1">PLAYER</div>
+                        <div class="vs">VS</div>
+
+                        <div class="player-slot cpu1">CPU 1</div>
+                    </div>
+                    <div class="bracket-match" data-match="2">
+                        <div class="player-slot cpu2">CPU 2</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot cpu3">CPU 3</div>
+                    </div>
+                    <div class="bracket-match" data-match="3">
+                        <div class="player-slot cpu4">CPU 4</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot cpu5">CPU 5</div>
+                    </div>
+                    <div class="bracket-match" data-match="4">
+
+                        <div class="player-slot cpu6">CPU 6</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot cpu7">CPU 7</div>
+                    </div>
+                </div>
+                
+                <div class="bracket-round">
+                    <div class="round-title">SEMI FINALS</div>
+                    <div class="bracket-match" data-match="5">
+                        <div class="player-slot">WINNER 1</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot">WINNER 2</div>
+                    </div>
+                    <div class="bracket-match" data-match="6">
+
+                        <div class="player-slot">WINNER 3</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot">WINNER 4</div>
+                    </div>
+                </div>
+                
+                <div class="bracket-round">
+                    <div class="round-title">FINALS</div>
+                    <div class="bracket-match" data-match="7">
+                        <div class="player-slot">FINALIST 1</div>
+                        <div class="vs">VS</div>
+                        <div class="player-slot">FINALIST 2</div>
+                    </div>
+                </div>
+                
+
+                <div class="bracket-round">
+                    <div class="round-title">CHAMPION</div>
+                    <div class="champion-slot">????</div>
+                </div>
+            </div>
+            
+            <div class="tournament-controls">
+                <button class="control-btn back" id="backFromTournament">BACK</button>
+                <button class="control-btn start" id="startTournament">START TOURNAMENT</button>
+                <button class="control-btn continue" id="continueTournament">CONTINUE</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scripts -->
+    <script src="game.js"></script>
+    <script src="audio.js"></script>
+    <script src="characters.js"></script>
+    <script src="story-mode.js"></script>
+    <script src="tournament.js"></script>
+    <script src="customization.js"></script>
+    <script src="ai.js"></script>
+    
+    <script>
+        // Initialize game when page loads
+        window.addEventListener('load', function() {
+            // Show loading screen
+            setTimeout(() => {
+                // Simulate loading progress
+                let progress = 0;
+                const loadingInterval = setInterval(() => {
+                    progress += Math.random() * 
+
+10;
+                    if (progress > 100) progress = 100;
+                    
+                    document.getElementById('loadingProgress').style.width = progress + '%';
+                    document.getElementById('loadingPercent').textContent = Math.floor(progress) + '%';
+                    
+                    // Update loading text
+                    const texts = [
+                        "Initializing Game Engine...",
+                        "Loading Character Models...",
+                        "Loading Arena Assets...",
+                        "Initializing Audio System...",
+                        "Setting Up Game Systems...",
+                        "Finalizing Game Setup..."
+                    ];
+                    
+
+                    const textIndex = Math.floor(progress / 20);
+                    if (textIndex < texts.length) {
+                        document.getElementById('loadingText').textContent = texts[textIndex];
+                    }
+                    
+                    // Show tips
+                    const tips = [
+                        "Tip: Use Arrow Keys to move and Z,X,C,V for attacks",
+                        "Tip: Hold Shift to block incoming attacks",
+                        "Tip: Fill your Special Meter to unleash powerful moves",
+                        "Tip: Try different characters to find your playstyle",
+                        "Tip: Practice in Training Mode to master combos"
+                    ];
+
+                    
+                    const tipIndex = Math.floor(progress / 25);
+                    if (tipIndex < tips.length) {
+                        document.getElementById('loadingTip').textContent = tips[tipIndex];
+                    }
+                    
+                    // Complete loading
+                    if (progress >= 100) {
+                        clearInterval(loadingInterval);
+                        document.getElementById('loadingText').textContent = "READY TO FIGHT!";
+                        
+                        setTimeout(() => {
+                            document.getElementById('loadingScreen').style.opacity = '0';
+                            setTimeout(() => {
+
+                                document.getElementById('loadingScreen').style.display = 'none';
+                                document.getElementById('mainMenu').style.display = 'block';
+                                
+                                // Initialize game
+                                window.game = new UltimateFightingGame();
+                            }, 500);
+                        }, 1000);
+                    }
+                }, 100);
+            }, 500);
+        });
+        
+        // Handle quit option
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('[data-action="quit"]')) {
+                if (confirm('Are you sure you want to quit the game?')) {
+                    // In a browser, we can't actually quit, but we can close the window
+                    // or show a message for standalone desktop apps
+                    if (window.isStandalone) {
+                        // For Electron or similar
+                        window.close();
+                    } else {
+                        // For browser
+                        alert('Game will now close. Thanks for playing!');
+                        window.close();
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
